@@ -1,0 +1,11 @@
+{
+  "Ahmedabad": {
+    "city": "Ahmedabad",
+    "temp_c": 38,
+    "humidity_pct": 42,
+    "rain_chance_pct": 5,
+    "dew_factor": "moderate after 9:30pm",
+    "wind_kmph": 11,
+    "impact": "Hot, dry day → ball stays hard, not much swing once shine wears off. Some dew expected in the second innings — chasing team gets a slight advantage as ball skids on. Dew makes spinners less effective late, so prefer chasing on toss."
+  }
+}
