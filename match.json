@@ -1,0 +1,27 @@
+{
+  "match_id": "RCBvGT_FINAL_2026_05_31",
+  "team_a": "RCB",
+  "team_b": "GT",
+  "team_a_full": "Royal Challengers Bengaluru",
+  "team_b_full": "Gujarat Titans",
+  "venue": "Narendra Modi Stadium",
+  "city": "Ahmedabad",
+  "start_time_ist": "19:30",
+  "date": "2026-05-31",
+  "format": "T20",
+  "stage": "FINAL",
+  "dream11_rules": {
+    "credit_cap": 100.0,
+    "xi_size": 11,
+    "max_per_team": 7,
+    "min_per_team": 4,
+    "role_constraints": {
+      "WK": [1, 4],
+      "BAT": [3, 6],
+      "AR": [1, 4],
+      "BOWL": [3, 6]
+    },
+    "captain_multiplier": 2.0,
+    "vc_multiplier": 1.5
+  }
+}

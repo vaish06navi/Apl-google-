@@ -1,0 +1,10 @@
+{
+  "RCB": [
+    {"player": "Bhuvneshwar Kumar", "status": "available", "reason": "fit, expected to play XI"},
+    {"player": "Jacob Duffy", "status": "doubtful", "reason": "minor niggle, 50/50 for the final"}
+  ],
+  "GT": [
+    {"player": "Kagiso Rabada", "status": "available", "reason": "fit, key for the final"},
+    {"player": "Ishant Sharma", "status": "doubtful", "reason": "rotation call, may sit out for Luke Wood"}
+  ]
+}

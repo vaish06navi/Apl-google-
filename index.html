@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Captain Cool — Dream11 Voice Coach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #07090d;
+    --bg-1: #0d1118;
+    --bg-2: #141a25;
+    --bg-3: #1c2434;
+    --line: #232c3f;
+    --rcb: #ed1b24;
+    --rcb-glow: rgba(237, 27, 36, 0.35);
+    --gt: #1a3a6e;
+    --gt-glow: rgba(26, 110, 219, 0.45);
+    --gt-accent: #4cb3ff;
+    --gold: #ffcc00;
+    --gold-soft: #ffe169;
+    --green: #00d27a;
+    --red: #ff5c5c;
+    --text: #ecf0f8;
+    --muted: #8b94a7;
+    --dim: #5a6378;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg-0);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* stadium glow background */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 0%, rgba(237, 27, 36, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 50% at 80% 0%, rgba(26, 110, 219, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 60% at 50% 100%, rgba(255, 204, 0, 0.04) 0%, transparent 70%);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative; z-index: 1;
+    border-bottom: 1px solid var(--line);
+    padding: 22px 32px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(13, 17, 24, 0.7) 0%, transparent 100%);
+    backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand-logo {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: linear-gradient(135deg, var(--gold) 0%, #ff8c42 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; box-shadow: 0 4px 18px rgba(255, 204, 0, 0.35);
+  }
+  .brand-text h1 {
+    margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+  }
+  .brand-text .tag {
+    color: var(--muted); font-size: 12px; letter-spacing: 0.5px;
+    text-transform: uppercase; margin-top: 2px;
+  }
+
+  .match-card {
+    display: flex; align-items: center; gap: 16px;
+    padding: 8px 16px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(237, 27, 36, 0.08) 0%, rgba(26, 110, 219, 0.10) 100%);
+    border: 1px solid var(--line);
+  }
+  .team-badge {
+    display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px;
+  }
+  .team-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    box-shadow: 0 0 12px currentColor;
+  }
+  .team-dot.rcb { background: var(--rcb); color: var(--rcb); }
+  .team-dot.gt { background: var(--gt-accent); color: var(--gt-accent); }
+  .vs { font-weight: 900; color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+  .match-meta { color: var(--muted); font-size: 11px; line-height: 1.4; }
+  .match-meta strong { color: var(--gold); }
+
+  .reset-btn {
+    background: transparent; color: var(--muted); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; font-size: 12px; cursor: pointer;
+    font-weight: 600; transition: all 0.15s;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--gold); }
+
+  /* MAIN GRID */
+  .container {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.05fr 1fr;
+    gap: 22px; padding: 26px 32px 60px; max-width: 1500px; margin: 0 auto;
+  }
+  @media (max-width: 1000px) { .container { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; position: relative; overflow: hidden;
+  }
+  .panel-title {
+    margin: 0 0 14px 0; font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+  }
+
+  /* STRATEGY SELECTOR */
+  .strategy-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px;
+  }
+  .strat-btn {
+    background: var(--bg-3); border: 1px solid var(--line); border-radius: 10px;
+    color: var(--muted); cursor: pointer; padding: 10px 8px; text-align: center;
+    font-size: 13px; font-weight: 600; transition: all 0.15s;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .strat-btn .strat-emoji { font-size: 18px; }
+  .strat-btn .strat-sub { font-size: 10px; color: var(--dim); font-weight: 400; }
+  .strat-btn:hover { border-color: var(--gold); color: var(--text); }
+  .strat-btn.active {
+    background: linear-gradient(135deg, rgba(255, 204, 0, 0.15) 0%, rgba(255, 140, 66, 0.1) 100%);
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  /* MIC ROW */
+  .mic-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .mic-btn {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold) 0%, #ff8c42 100%);
+    color: #1a1a1a; border: none; cursor: pointer;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(255, 204, 0, 0.35);
+    transition: transform 0.1s;
+  }
+  .mic-btn:hover { transform: scale(1.05); }
+  .mic-btn.listening {
+    background: linear-gradient(135deg, var(--red) 0%, #ff8a8a 100%);
+    color: #fff; animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 92, 92, 0.6); }
+    70% { box-shadow: 0 0 0 22px rgba(255, 92, 92, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 92, 92, 0); }
+  }
+  .text-input {
+    flex: 1; background: var(--bg-3); color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; font-size: 14px; font-family: inherit;
+  }
+  .text-input:focus { outline: none; border-color: var(--gold); }
+  .send-btn {
+    background: var(--green); color: #052015; border: none;
+    border-radius: 12px; padding: 14px 22px; font-weight: 700; cursor: pointer;
+    font-family: inherit; font-size: 14px;
+  }
+  .send-btn:hover { filter: brightness(1.1); }
+  .status {
+    color: var(--muted); font-size: 12px; padding: 4px 0;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--muted); animation: blink 2s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .example {
+    background: var(--bg-3); color: #b8c2d6; border: 1px solid var(--line);
+    border-radius: 18px; padding: 6px 12px; font-size: 11px; cursor: pointer;
+    font-weight: 500; transition: all 0.15s;
+  }
+  .example:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* REASONING TRACE */
+  .reasoning {
+    margin-top: 18px; padding: 14px;
+    background: var(--bg-3); border-radius: 12px;
+    border: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    max-height: 140px; overflow-y: auto;
+  }
+  .reasoning-line {
+    padding: 4px 0; color: var(--muted);
+    border-bottom: 1px dashed rgba(91, 99, 120, 0.2);
+    display: flex; align-items: center; gap: 8px;
+    animation: slideIn 0.3s ease-out;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-6px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .reasoning-line:last-child { border-bottom: none; }
+  .reasoning-line .step { color: var(--gold); font-weight: 600; }
+  .reasoning-line .ok { color: var(--green); }
+
+  /* TRANSCRIPT */
+  .transcript { max-height: 50vh; overflow-y: auto; padding-right: 6px; margin-top: 16px; }
+  .transcript::-webkit-scrollbar { width: 6px; }
+  .transcript::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  .msg { margin-bottom: 12px; padding: 12px 14px; border-radius: 12px; line-height: 1.55; font-size: 14px; }
+  .msg.user { background: var(--bg-3); border-left: 3px solid var(--gold); }
+  .msg.bot { background: rgba(0, 210, 122, 0.08); border-left: 3px solid var(--green); white-space: pre-wrap; }
+  .msg .role {
+    font-size: 10px; color: var(--muted); text-transform: uppercase;
+    margin-bottom: 6px; letter-spacing: 1.2px; font-weight: 700;
+  }
+  .tool-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .pill {
+    background: rgba(255, 204, 0, 0.12); color: var(--gold-soft); font-size: 10px;
+    padding: 3px 8px; border-radius: 8px; font-family: 'JetBrains Mono', monospace;
+    border: 1px solid rgba(255, 204, 0, 0.2);
+  }
+
+  /* RIGHT PANEL — XI BUILDER */
+  .xi-panel { min-height: 600px; }
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 80px 24px; color: var(--muted); text-align: center;
+  }
+  .empty-state .big-emoji { font-size: 56px; margin-bottom: 14px; opacity: 0.5; }
+  .empty-state h3 { margin: 0 0 6px 0; color: var(--text); font-weight: 700; }
+  .empty-state p { font-size: 13px; max-width: 280px; line-height: 1.5; }
+
+  /* METRICS BAR */
+  .metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin-bottom: 16px; padding: 14px;
+    background: linear-gradient(135deg, rgba(255, 204, 0, 0.06) 0%, rgba(0, 210, 122, 0.04) 100%);
+    border: 1px solid var(--line); border-radius: 12px;
+  }
+  .metric { text-align: center; }
+  .metric-label {
+    font-size: 9px; color: var(--muted); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 4px; font-weight: 700;
+  }
+  .metric-value {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .metric-value.gold { color: var(--gold); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.red { color: var(--red); }
+  .metric-sub { font-size: 9px; color: var(--dim); margin-top: 2px; }
+
+  /* CREDIT METER */
+  .credit-meter {
+    margin-bottom: 16px; padding: 12px 14px;
+    background: var(--bg-3); border: 1px solid var(--line); border-radius: 12px;
+  }
+  .credit-meter-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+    font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
+  }
+  .credit-meter-bar {
+    height: 6px; background: var(--bg-2); border-radius: 3px; overflow: hidden;
+    position: relative;
+  }
+  .credit-meter-fill {
+    height: 100%; background: linear-gradient(90deg, var(--green) 0%, var(--gold) 70%, var(--red) 100%);
+    border-radius: 3px; transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 12px rgba(255, 204, 0, 0.5);
+  }
+  .credit-meter-val {
+    color: var(--gold); font-family: 'JetBrains Mono', monospace; font-weight: 600;
+  }
+
+  /* PLAYER GRID */
+  .xi-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+    gap: 10px;
+  }
+  .player-card {
+    background: var(--bg-3); border-radius: 11px; padding: 12px;
+    border: 1px solid var(--line);
+    position: relative; overflow: hidden;
+    animation: cardIn 0.4s ease-out;
+    transition: transform 0.15s, border-color 0.2s;
+  }
+  .player-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+  @keyframes cardIn {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .player-card.team-rcb { border-top: 3px solid var(--rcb); }
+  .player-card.team-gt { border-top: 3px solid var(--gt-accent); }
+  .player-card.captain {
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 18px rgba(255, 204, 0, 0.25), inset 0 0 24px rgba(255, 204, 0, 0.06);
+    animation: cardIn 0.4s ease-out, captainGlow 2.5s ease-in-out infinite;
+  }
+  @keyframes captainGlow {
+    0%, 100% { box-shadow: 0 0 18px rgba(255, 204, 0, 0.25), inset 0 0 24px rgba(255, 204, 0, 0.06); }
+    50% { box-shadow: 0 0 26px rgba(255, 204, 0, 0.45), inset 0 0 28px rgba(255, 204, 0, 0.10); }
+  }
+  .player-card.vc {
+    border: 1.5px solid var(--green);
+    box-shadow: 0 0 14px rgba(0, 210, 122, 0.18);
+  }
+  .player-card .crown {
+    position: absolute; top: -6px; right: 8px; font-size: 18px;
+  }
+  .player-card .name {
+    font-weight: 700; font-size: 13px; line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .player-card .role-line {
+    color: var(--muted); font-size: 11px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .player-card .credits { color: var(--gold); font-weight: 600; }
+  .player-card .ownership-bar {
+    margin-top: 8px; height: 3px; background: var(--bg-2); border-radius: 2px;
+    overflow: hidden; position: relative;
+  }
+  .player-card .ownership-fill {
+    height: 100%; background: var(--gt-accent); transition: width 0.6s;
+  }
+  .player-card .ownership-text {
+    font-size: 9px; color: var(--dim); margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex; justify-content: space-between;
+  }
+  .player-card .risk-tag {
+    display: inline-block; font-size: 8px; font-weight: 700;
+    padding: 2px 5px; border-radius: 4px; letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .risk-low { background: rgba(0, 210, 122, 0.18); color: var(--green); }
+  .risk-med { background: rgba(255, 204, 0, 0.18); color: var(--gold); }
+  .risk-high { background: rgba(255, 92, 92, 0.18); color: var(--red); }
+
+  .badge {
+    display: inline-block; font-size: 9px; font-weight: 800;
+    padding: 2px 6px; border-radius: 6px; letter-spacing: 0.5px;
+  }
+  .badge.c  { background: var(--gold); color: #1a1a1a; }
+  .badge.vc { background: var(--green); color: #052015; }
+
+  /* CX INSIGHT */
+  .insight {
+    margin-top: 14px; padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(255, 204, 0, 0.08) 0%, rgba(0, 210, 122, 0.05) 100%);
+    border: 1px solid rgba(255, 204, 0, 0.25); border-radius: 12px;
+    font-size: 13px; line-height: 1.5;
+  }
+  .insight strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="brand">
+    <div class="brand-logo">🏏</div>
+    <div class="brand-text">
+      <h1>Captain Cool</h1>
+      <div class="tag">Voice-first · Dream11 intelligence · Agentic</div>
+    </div>
+  </div>
+
+  <div class="match-card">
+    <div class="team-badge"><span class="team-dot rcb"></span>RCB</div>
+    <div class="vs">VS</div>
+    <div class="team-badge"><span class="team-dot gt"></span>GT</div>
+    <div class="match-meta">
+      🏆 <strong>IPL 2026 FINAL</strong><br>
+      Narendra Modi Stadium · 7:30 PM IST
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetSession()">↻ Reset</button>
+</div>
+
+<div class="container">
+
+  <!-- LEFT: SCOUT INTERFACE -->
+  <div class="panel">
+    <div class="panel-title">Tell your scout</div>
+
+    <div class="strategy-row">
+      <button class="strat-btn active" data-strat="balanced" onclick="setStrat(this)">
+        <span class="strat-emoji">⚖️</span>
+        <span>Balanced</span>
+        <span class="strat-sub">Mix safe + differential</span>
+      </button>
+      <button class="strat-btn" data-strat="safe" onclick="setStrat(this)">
+        <span class="strat-emoji">🛡️</span>
+        <span>Safe</span>
+        <span class="strat-sub">Low-risk, high-floor</span>
+      </button>
+      <button class="strat-btn" data-strat="risky" onclick="setStrat(this)">
+        <span class="strat-emoji">🎲</span>
+        <span>Risky</span>
+        <span class="strat-sub">Beat 90% of users</span>
+      </button>
+    </div>
+
+    <div class="mic-row">
+      <button class="mic-btn" id="mic" onclick="toggleMic()">🎙️</button>
+      <input class="text-input" id="textInput"
+             placeholder="Build me a Dream11 for tonight's RCB vs GT final…"
+             onkeydown="if(event.key==='Enter') send(this.value)" />
+      <button class="send-btn" onclick="send(document.getElementById('textInput').value)">Send</button>
+    </div>
+    <div class="status" id="status">Ready. Tap mic, pick a strategy, or type your ask.</div>
+
+    <div class="examples">
+      <div class="example" onclick="quickAsk(this.innerText)">Build me a balanced XI for tonight</div>
+      <div class="example" onclick="quickAsk(this.innerText)">High-risk team, beat the crowd</div>
+      <div class="example" onclick="quickAsk(this.innerText)">Drop Tim David, pick someone safer</div>
+      <div class="example" onclick="quickAsk(this.innerText)">Why captain Kohli?</div>
+    </div>
+
+    <div class="reasoning" id="reasoning">
+      <div class="reasoning-line"><span class="step">[idle]</span> awaiting your ask…</div>
+    </div>
+
+    <div class="transcript" id="transcript"></div>
+  </div>
+
+  <!-- RIGHT: XI VISUALIZER -->
+  <div class="panel xi-panel">
+    <div class="panel-title">Your final XI</div>
+
+    <div id="metricsContainer" style="display:none;">
+      <div class="metrics">
+        <div class="metric">
+          <div class="metric-label">Projected</div>
+          <div class="metric-value gold" id="m-proj">--</div>
+          <div class="metric-sub">total points</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Differential</div>
+          <div class="metric-value green" id="m-diff">--</div>
+          <div class="metric-sub">vs avg user</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Beat Crowd</div>
+          <div class="metric-value gold" id="m-beat">--</div>
+          <div class="metric-sub">probability</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Risk</div>
+          <div class="metric-value" id="m-risk">--</div>
+          <div class="metric-sub" id="m-risk-sub">balance</div>
+        </div>
+      </div>
+
+      <div class="credit-meter">
+        <div class="credit-meter-head">
+          <span>Credits Used</span>
+          <span class="credit-meter-val" id="creditText">0.0 / 100</span>
+        </div>
+        <div class="credit-meter-bar">
+          <div class="credit-meter-fill" id="creditFill" style="width:0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="xiContainer">
+      <div class="empty-state">
+        <div class="big-emoji">🏟️</div>
+        <h3>Your XI will appear here</h3>
+        <p>Pick a strategy above, then voice or type your ask. Live reasoning trace + final 11 cards with captain glow + crowd-beating metrics.</p>
+      </div>
+    </div>
+
+    <div class="insight" id="insight" style="display:none;"></div>
+  </div>
+
+</div>
+
+<script>
+const SESSION_ID = "demo";
+let strategy = "balanced";
+
+function setStrat(btn) {
+  document.querySelectorAll('.strat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  strategy = btn.dataset.strat;
+}
+
+// ---------- speech ----------
+const synth = window.speechSynthesis;
+let recog = null;
+let listening = false;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SR) {
+  recog = new SR();
+  recog.lang = "en-IN";
+  recog.continuous = false;
+  recog.interimResults = false;
+  recog.onresult = (e) => {
+    const t = e.results[0][0].transcript;
+    document.getElementById("textInput").value = t;
+    send(t);
+  };
+  recog.onend = () => stopMic();
+  recog.onerror = (e) => { setStatus("Mic error: " + e.error); stopMic(); };
+}
+
+function toggleMic() {
+  if (!recog) { setStatus("Speech recognition not supported. Use Chrome."); return; }
+  listening ? stopMic() : startMic();
+}
+function startMic() {
+  listening = true;
+  document.getElementById("mic").classList.add("listening");
+  setStatus("Listening… speak now.");
+  try { recog.start(); } catch(e) { stopMic(); }
+}
+function stopMic() {
+  listening = false;
+  document.getElementById("mic").classList.remove("listening");
+  setStatus("Tap the mic to speak.");
+  try { recog.stop(); } catch(e) {}
+}
+function speak(text) {
+  if (!synth) return;
+  synth.cancel();
+  const clean = text.replace(/\*\*/g, "").replace(/[*_#`]/g, "")
+    .replace(/[-←]/g, " ").replace(/\n+/g, ". ").substring(0, 600);
+  const u = new SpeechSynthesisUtterance(clean);
+  u.lang = "en-IN";
+  u.rate = 1.06;
+  u.pitch = 1;
+  synth.speak(u);
+}
+
+// ---------- ui helpers ----------
+function setStatus(s) { document.getElementById("status").innerText = s; }
+function quickAsk(t) { document.getElementById("textInput").value = t; send(t); }
+
+function pushReasoning(step, text) {
+  const r = document.getElementById("reasoning");
+  if (r.children.length === 1 && r.children[0].textContent.includes("idle")) r.innerHTML = "";
+  const line = document.createElement("div");
+  line.className = "reasoning-line";
+  line.innerHTML = `<span class="step">[${step}]</span> ${text}`;
+  r.appendChild(line);
+  r.scrollTop = r.scrollHeight;
+}
+
+function appendMsg(role, text, tools) {
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + role;
+  const r = document.createElement("div"); r.className = "role";
+  r.innerText = role === "user" ? "YOU" : "CAPTAIN COOL";
+  const b = document.createElement("div"); b.innerText = text;
+  wrap.appendChild(r); wrap.appendChild(b);
+  if (tools && tools.length) {
+    const pills = document.createElement("div"); pills.className = "tool-pills";
+    tools.forEach(t => {
+      const p = document.createElement("span"); p.className = "pill"; p.innerText = "⚡ " + t;
+      pills.appendChild(p);
+    });
+    wrap.appendChild(pills);
+  }
+  const tr = document.getElementById("transcript");
+  tr.appendChild(wrap);
+  tr.scrollTop = tr.scrollHeight;
+}
+
+// ---------- XI parsing & rendering ----------
+const PLAYER_DB_CACHE = {}; // populated lazily from server briefing if needed
+
+function parseXIFromReply(text) {
+  const lines = text.split("\n");
+  const re = /^\s*\d+\.\s*([^(]+)\(([A-Z]+),\s*([A-Z]+),\s*([\d.]+)\s*cr\)(.*)$/i;
+  const players = [];
+  for (const line of lines) {
+    const m = line.match(re);
+    if (m) {
+      const tail = m[5];
+      players.push({
+        name: m[1].trim(),
+        team: m[2].toUpperCase(),
+        role: m[3].toUpperCase(),
+        credits: parseFloat(m[4]),
+        captain: /captain/i.test(tail) && !/vice/i.test(tail),
+        vc: /vice.?captain/i.test(tail),
+      });
+    }
+  }
+  return players;
+}
+
+function parseMetricsFromReply(text) {
+  const out = {};
+  const credits = text.match(/Credits[:\s]*([\d.]+)\s*\/\s*100/i);
+  if (credits) out.credits = parseFloat(credits[1]);
+  const proj = text.match(/Projected[:\s]*([\d.]+)\s*pts/i);
+  if (proj) out.projected = parseFloat(proj[1]);
+  const diff = text.match(/Differential[:\s]*([\d.]+)/i);
+  if (diff) out.differential = parseFloat(diff[1]);
+  const beat = text.match(/Beat the crowd[:\s]*([\d.]+)\s*%/i);
+  if (beat) out.beat = parseFloat(beat[1]);
+  return out;
+}
+
+function renderXI(players, metrics) {
+  if (!players.length) return;
+  document.getElementById("metricsContainer").style.display = "block";
+  const c = document.getElementById("xiContainer");
+  c.innerHTML = "";
+  const grid = document.createElement("div");
+  grid.className = "xi-grid";
+  players.forEach((p, i) => {
+    const card = document.createElement("div");
+    const teamCls = p.team === "RCB" ? "team-rcb" : "team-gt";
+    card.className = "player-card " + teamCls + (p.captain ? " captain" : "") + (p.vc ? " vc" : "");
+    card.style.animationDelay = (i * 0.05) + "s";
+
+    const crown = p.captain ? '<div class="crown">👑</div>' : "";
+    card.innerHTML = `
+      ${crown}
+      <div class="name">${p.name}
+        ${p.captain ? '<span class="badge c">C</span>' : ""}
+        ${p.vc ? '<span class="badge vc">VC</span>' : ""}
+      </div>
+      <div class="role-line">
+        <span>${p.team} · ${p.role}</span>
+        <span class="credits">${p.credits.toFixed(1)}cr</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  c.appendChild(grid);
+
+  // metrics + credit meter
+  if (metrics.credits != null) {
+    const pct = Math.min(100, (metrics.credits / 100) * 100);
+    document.getElementById("creditFill").style.width = pct + "%";
+    document.getElementById("creditText").innerText = metrics.credits.toFixed(1) + " / 100";
+  }
+  if (metrics.projected != null) document.getElementById("m-proj").innerText = metrics.projected;
+  if (metrics.differential != null) document.getElementById("m-diff").innerText = metrics.differential;
+  if (metrics.beat != null) {
+    const beatEl = document.getElementById("m-beat");
+    beatEl.innerText = metrics.beat + "%";
+    if (metrics.beat >= 70) beatEl.className = "metric-value green";
+    else if (metrics.beat >= 50) beatEl.className = "metric-value gold";
+    else beatEl.className = "metric-value red";
+  }
+
+  // risk balance
+  const risk = balanceFromXI(players);
+  document.getElementById("m-risk").innerText = risk.label;
+  document.getElementById("m-risk-sub").innerText = risk.sub;
+  document.getElementById("m-risk").className = "metric-value " + risk.color;
+
+  // CX insight
+  showInsight(players, metrics);
+}
+
+function balanceFromXI(players) {
+  const teamCounts = {};
+  players.forEach(p => teamCounts[p.team] = (teamCounts[p.team] || 0) + 1);
+  const max = Math.max(...Object.values(teamCounts));
+  if (max >= 7) return { label: "Heavy", sub: max + " from one side", color: "red" };
+  if (max === 6) return { label: "Tilted", sub: "6-5 split", color: "gold" };
+  return { label: "Even", sub: "balanced split", color: "green" };
+}
+
+function showInsight(players, metrics) {
+  const ins = document.getElementById("insight");
+  if (metrics.beat == null) { ins.style.display = "none"; return; }
+  ins.style.display = "block";
+  const beat = metrics.beat;
+  let line;
+  if (beat >= 70) line = `🚀 <strong>This is a contrarian winner.</strong> Your team only matches ~${100-beat}% of users — when these picks click, you finish in the top decile.`;
+  else if (beat >= 55) line = `⚡ <strong>Solid edge.</strong> Differential picks are smart but balanced — you should beat ~${beat}% of contests.`;
+  else if (beat >= 40) line = `⚖️ <strong>Safe but crowded.</strong> Mostly popular picks — low downside, but hard to break ahead of the pack.`;
+  else line = `⚠️ <strong>Too vanilla.</strong> Ask for more risk — almost everyone has this team.`;
+  ins.innerHTML = line;
+}
+
+// ---------- backend ----------
+async function send(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  document.getElementById("textInput").value = "";
+  appendMsg("user", text);
+
+  // reasoning trace animations
+  document.getElementById("reasoning").innerHTML = "";
+  pushReasoning("scout", "received query → " + text.substring(0, 60) + (text.length>60?"…":""));
+  pushReasoning("strategy", "applying " + strategy + " profile");
+  await sleep(150);
+  pushReasoning("tools", "calling get_match_briefing()…");
+  setStatus("Captain Cool is reasoning…");
+
+  try {
+    const r = await fetch("/chat", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ session_id: SESSION_ID, message: text + " [strategy=" + strategy + "]" }),
+    });
+    const data = await r.json();
+    if (!r.ok) {
+      const msg = data.detail || ("Error " + r.status);
+      pushReasoning("error", msg);
+      appendMsg("bot", "⚠️ " + msg);
+      setStatus(msg);
+      return;
+    }
+
+    (data.tool_calls || []).forEach(t => pushReasoning("call", "✓ " + t));
+    pushReasoning("optimize", "validating XI vs Dream11 constraints");
+    pushReasoning("done", "<span class='ok'>✓ XI ready</span>");
+
+    appendMsg("bot", data.reply, data.tool_calls);
+    const players = parseXIFromReply(data.reply);
+    const metrics = parseMetricsFromReply(data.reply);
+    renderXI(players, metrics);
+    speak(data.reply);
+    setStatus("Done. Tap mic for follow-up — try 'drop X' or 'why captain Y?'");
+  } catch (e) {
+    pushReasoning("error", e.message);
+    appendMsg("bot", "Error: " + e.message);
+    setStatus("Error — check console.");
+  }
+}
+
+async function resetSession() {
+  await fetch("/reset?session_id=" + SESSION_ID, { method: "POST" });
+  document.getElementById("transcript").innerHTML = "";
+  document.getElementById("xiContainer").innerHTML = `
+    <div class="empty-state">
+      <div class="big-emoji">🏟️</div>
+      <h3>Your XI will appear here</h3>
+      <p>Pick a strategy above, then voice or type your ask.</p>
+    </div>`;
+  document.getElementById("metricsContainer").style.display = "none";
+  document.getElementById("insight").style.display = "none";
+  document.getElementById("reasoning").innerHTML = '<div class="reasoning-line"><span class="step">[idle]</span> awaiting your ask…</div>';
+  setStatus("Reset. Ready for next ask.");
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+</body>
+</html>
