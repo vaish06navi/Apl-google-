@@ -3,6 +3,8 @@
 Voice-first Dream11 fantasy cricket coach. Talk to it, it researches pitch / weather / form / injuries and builds your XI within 100 credits.
 
 Built for **Agentic Premier League** — GDG Hyderabad, The Park.
+<img width="3024" height="1964" alt="image" src="https://github.com/user-attachments/assets/537d3870-4ada-4597-87ff-ae2d7cd8fa5d" />
+
 
 ## Run
 
